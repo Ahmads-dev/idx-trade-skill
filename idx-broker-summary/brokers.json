@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "exchange": "IDX",
+    "updated_at": "2026-12-15",
+    "categories": [
+      "institutional_foreign",
+      "retail",
+      "local_mm_insti"
+    ]
+  },
+  "brokers": {
+    "ZP": {"name": "Maybank Sekuritas Indonesia", "category": "institutional_foreign"},
+    "AK": {"name": "UBS Sekuritas Indonesia", "category": "institutional_foreign"},
+    "BK": {"name": "J.P. Morgan Sekuritas Indonesia", "category": "institutional_foreign"},
+    "KZ": {"name": "CLSA Sekuritas Indonesia", "category": "institutional_foreign"},
+    "RX": {"name": "Macquarie Sekuritas Indonesia", "category": "institutional_foreign"},
+    "YU": {"name": "CGS International Sekuritas Indonesia", "category": "institutional_foreign"},
+    "CG": {"name": "Citigroup Sekuritas Indonesia", "category": "institutional_foreign"},
+    "CS": {"name": "Credit Suisse Sekuritas Indonesia", "category": "institutional_foreign"},
+    "DP": {"name": "DBS Vickers Sekuritas Indonesia", "category": "institutional_foreign"},
+    "ML": {"name": "Merrill Lynch Sekuritas Indonesia", "category": "institutional_foreign"},
+    "MS": {"name": "Morgan Stanley Sekuritas Indonesia", "category": "institutional_foreign"},
+    "FS": {"name": "Yuanta Sekuritas Indonesia", "category": "institutional_foreign"},
+    "YP": {"name": "Mirae Asset Sekuritas Indonesia", "category": "retail"},
+    "PD": {"name": "Indo Premier Sekuritas", "category": "retail"},
+    "XC": {"name": "Ajaib Sekuritas Asia", "category": "retail"},
+    "XL": {"name": "Stockbit Sekuritas Digital", "category": "retail"},
+    "NI": {"name": "BNI Sekuritas", "category": "retail"},
+    "KK": {"name": "Phillip Sekuritas Indonesia", "category": "retail"},
+    "SQ": {"name": "BCA Sekuritas", "category": "retail"},
+    "GR": {"name": "Panin Sekuritas Tbk.", "category": "retail"},
+    "LG": {"name": "Trimegah Sekuritas Indonesia Tbk.", "category": "retail"},
+    "DR": {"name": "RHB Sekuritas Indonesia", "category": "retail"},
+    "MG": {"name": "Semesta Indovest Sekuritas", "category": "local_mm_insti"},
+    "EP": {"name": "MNC Sekuritas", "category": "local_mm_insti"},
+    "HP": {"name": "Henan Putihrai Sekuritas", "category": "local_mm_insti"},
+    "CC": {"name": "Mandiri Sekuritas", "category": "local_mm_insti"},
+    "OD": {"name": "BRI Danareksa Sekuritas", "category": "local_mm_insti"},
+    "IF": {"name": "Samuel Sekuritas Indonesia", "category": "local_mm_insti"},
+    "CP": {"name": "Valbury Sekuritas Indonesia", "category": "local_mm_insti"},
+    "KI": {"name": "Ciptadana Sekuritas Asia", "category": "local_mm_insti"},
+    "AZ": {"name": "Sucor Sekuritas", "category": "local_mm_insti"},
+    "RF": {"name": "Buana Capital Sekuritas", "category": "local_mm_insti"}
+  }
+}

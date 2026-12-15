@@ -261,6 +261,47 @@ def fetch_batch_ohlcv(
     }
 
 
+def fetch_ticker_info(ticker: str, strict: bool = True) -> dict[str, Any]:
+    """Fetch fundamental/company info dict from yfinance with local IDX validation."""
+    try:
+        base, yf_ticker = normalize_ticker(ticker)
+    except TickerValidationError as exc:
+        return _error_response(str(ticker), "INVALID_TICKER", str(exc))
+
+    meta: dict[str, Any] = {"ticker": base, "yf_ticker": yf_ticker}
+    if strict:
+        try:
+            meta = validate_ticker_local(base)
+        except TickerNotFoundError as exc:
+            return _error_response(base, "TICKER_NOT_IN_DIRECTORY", str(exc))
+        except (FileNotFoundError, ValueError) as exc:
+            return _error_response(base, "DIRECTORY_ERROR", str(exc))
+
+    try:
+        yf = _import_yfinance()
+        info = yf.Ticker(yf_ticker).info
+    except ImportError as exc:
+        return _error_response(base, "MISSING_DEPENDENCY", str(exc))
+    except Exception as exc:  # noqa: BLE001
+        code, msg = _classify_yf_exception(exc)
+        return _error_response(base, code, msg)
+
+    if not isinstance(info, dict) or len(info) == 0:
+        return _error_response(
+            base,
+            "EMPTY_DATA",
+            f"No fundamental info returned for {yf_ticker}.",
+        )
+
+    return {
+        "status": "ok",
+        "ticker": base,
+        "yf_ticker": yf_ticker,
+        "meta": meta,
+        "info": info,
+    }
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="IDX ticker validator and Yahoo Finance (.JK) data fetcher."

@@ -23,6 +23,8 @@
     "./idx-news-catalyst",
     "./idx-ipo-radar",
     "./idx-alerts",
-    "./idx-timemachine"
+    "./idx-timemachine",
+    "./idx-fundamental",
+    "./idx-broker-summary"
   ]
 }
