@@ -120,6 +120,78 @@ def _determine_bias(
     return "NEUTRAL"
 
 
+def _analyze_ipo_early_listing(
+    data: dict[str, Any],
+    records: list[dict[str, Any]],
+    tf: str,
+    is_fca: bool,
+) -> dict[str, Any]:
+    """Fallback analysis for newly listed IPO stocks with 1-14 candles."""
+    last_close = float(records[-1]["close"])
+    current_price = round_to_tick(last_close, "nearest")
+    prev_close = _resolve_prev_close(records, tf)
+
+    ipo_high = round_to_tick(max(float(r["high"]) for r in records), "up")
+    ipo_low = round_to_tick(min(float(r["low"]) for r in records), "down")
+    ipo_mid = round_to_tick((ipo_high + ipo_low) / 2.0, "nearest")
+    range_pct = round(((ipo_high - ipo_low) / ipo_low) * 100.0, 2) if ipo_low > 0 else 0.0
+
+    ara_arb_today = calculate_ara_arb(prev_close, is_fca=is_fca)
+    next_day_ara_arb = calculate_ara_arb(current_price, is_fca=is_fca)
+
+    # Estimate Support/Resistance from IPO range, aligned to IDX ticks.
+    support_fib = round_to_tick(ipo_low + 0.382 * (ipo_high - ipo_low), "down")
+    support_levels = sorted({ipo_low, support_fib})
+    resistance_levels = sorted({ipo_high, next_day_ara_arb["ara"]})
+
+    entry = current_price
+    sl = max(next_day_ara_arb["arb"], ipo_low)
+    if sl >= entry and entry > next_day_ara_arb["arb"]:
+        sl = max(next_day_ara_arb["arb"], round_to_tick(max(1.0, entry - get_tick_size(entry)), "down"))
+
+    risk = max(entry - sl, get_tick_size(entry))
+    tp1 = min(next_day_ara_arb["ara"], max(ipo_high, round_to_tick(entry + 1.5 * risk, "up")))
+    tp2 = min(next_day_ara_arb["ara"], max(tp1, round_to_tick(entry + 2.5 * risk, "up")))
+    actual_risk = entry - sl
+
+    return {
+        "status": "ok",
+        "analysis_mode": "ipo_early_listing",
+        "ticker": data["ticker"],
+        "yf_ticker": data["yf_ticker"],
+        "timeframe": tf,
+        "meta": data["meta"],
+        "note": (
+            f"Emiten hanya memiliki {len(records)} candle (< 15). "
+            "Menggunakan mode ipo_early_listing berbasis rentang harga sejak IPO."
+        ),
+        "current_price": current_price,
+        "prev_close": round_to_tick(prev_close, "nearest"),
+        "ara_arb": ara_arb_today,
+        "next_day_ara_arb": next_day_ara_arb,
+        "ipo_early_listing": {
+            "candles_available": len(records),
+            "first_date": records[0]["date"],
+            "latest_date": records[-1]["date"],
+            "high_since_ipo": ipo_high,
+            "low_since_ipo": ipo_low,
+            "midpoint": ipo_mid,
+            "range_pct": range_pct,
+            "estimated_support_levels": support_levels,
+            "estimated_resistance_levels": resistance_levels,
+        },
+        "plan": {
+            "entry": entry,
+            "sl": sl,
+            "tp1": tp1,
+            "tp2": tp2,
+            "risk_per_share": actual_risk,
+            "rr_tp1": round((tp1 - entry) / actual_risk, 2) if actual_risk > 0 else 0.0,
+            "rr_tp2": round((tp2 - entry) / actual_risk, 2) if actual_risk > 0 else 0.0,
+        },
+    }
+
+
 def analyze_entry_exit(
     ticker: str,
     tf: str = "1d",
@@ -141,13 +213,16 @@ def analyze_entry_exit(
         return data
 
     records = data["records"]
-    if len(records) < 15:
+    if not records:
         return {
             "status": "error",
             "ticker": data["ticker"],
             "error_code": "INSUFFICIENT_DATA",
-            "message": f"Need at least 15 bars to compute technical levels, got {len(records)}.",
+            "message": "No candlestick bars returned.",
         }
+
+    if len(records) < 15:
+        return _analyze_ipo_early_listing(data, records, tf=tf, is_fca=is_fca)
 
     closes = [float(r["close"]) for r in records]
     lookback = records[-20:] if len(records) >= 20 else records
@@ -203,6 +278,7 @@ def analyze_entry_exit(
 
     return {
         "status": "ok",
+        "analysis_mode": "standard_technical",
         "ticker": data["ticker"],
         "yf_ticker": data["yf_ticker"],
         "timeframe": tf,
@@ -280,18 +356,34 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error [{result.get('error_code')}]: {result.get('message')}", file=sys.stderr)
             return 1
         plan = result["plan"]
-        print(
-            f"{result['ticker']} ({result['timeframe']}) | Bias: {result['bias']} | "
-            f"Last: Rp{result['current_price']:,d}"
-        )
-        print(
-            f"  Entry: Rp{plan['entry']:,d} | SL: Rp{plan['sl']:,d} | "
-            f"TP1: Rp{plan['tp1']:,d} (1:{plan['rr_tp1']}) | "
-            f"TP2: Rp{plan['tp2']:,d} (1:{plan['rr_tp2']})"
-        )
-        print(
-            f"  ARA: Rp{result['ara_arb']['ara']:,d} | ARB: Rp{result['ara_arb']['arb']:,d}"
-        )
+        if result.get("analysis_mode") == "ipo_early_listing":
+            ipo = result["ipo_early_listing"]
+            nxt = result["next_day_ara_arb"]
+            print(
+                f"{result['ticker']} ({result['timeframe']}) [IPO EARLY LISTING: {ipo['candles_available']} bars] | "
+                f"Last: Rp{result['current_price']:,d}"
+            )
+            print(
+                f"  IPO High/Low: Rp{ipo['high_since_ipo']:,d} / Rp{ipo['low_since_ipo']:,d} | "
+                f"Support: {ipo['estimated_support_levels']} | Resistance: {ipo['estimated_resistance_levels']}"
+            )
+            print(
+                f"  Next-Day ARA/ARB: Rp{nxt['ara']:,d} / Rp{nxt['arb']:,d} | "
+                f"Plan Entry: Rp{plan['entry']:,d}, SL: Rp{plan['sl']:,d}, TP1: Rp{plan['tp1']:,d}"
+            )
+        else:
+            print(
+                f"{result['ticker']} ({result['timeframe']}) | Bias: {result['bias']} | "
+                f"Last: Rp{result['current_price']:,d}"
+            )
+            print(
+                f"  Entry: Rp{plan['entry']:,d} | SL: Rp{plan['sl']:,d} | "
+                f"TP1: Rp{plan['tp1']:,d} (1:{plan['rr_tp1']}) | "
+                f"TP2: Rp{plan['tp2']:,d} (1:{plan['rr_tp2']})"
+            )
+            print(
+                f"  ARA: Rp{result['ara_arb']['ara']:,d} | ARB: Rp{result['ara_arb']['arb']:,d}"
+            )
 
     return 0 if result["status"] == "ok" else 1
 

@@ -9,7 +9,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shared.rules_idx import calculate_ara_arb
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+from shared.rules_idx import calculate_ara_arb  # noqa: E402
 
 TICKERS_FILE: Path = Path(__file__).resolve().parent / "idx_tickers.json"
 _IDX_TICKER_RE = re.compile(r"^([A-Z]{4})(?:\.JK)?$")
@@ -59,17 +63,32 @@ def validate_ticker_local(
     ticker: str,
     directory: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Validate ticker format and verify its presence in shared/idx_tickers.json."""
+    """Validate 4-letter IDX format and enrich with idx_tickers.json metadata if present.
+
+    If a valid 4-letter ticker is not yet in idx_tickers.json (e.g. a new IPO),
+    returns a fallback metadata dict with ``in_directory=False`` so Yahoo Finance
+    lookup can still proceed dynamically.
+    """
     base, yf_ticker = normalize_ticker(ticker)
     dir_map = directory if directory is not None else load_ticker_directory()
-    if base not in dir_map:
-        raise TickerNotFoundError(
-            f"Ticker '{base}' was not found in local IDX directory ({TICKERS_FILE.name})."
-        )
-    meta = dict(dir_map[base])
-    meta["ticker"] = base
-    meta["yf_ticker"] = yf_ticker
-    return meta
+    if base in dir_map:
+        meta = dict(dir_map[base])
+        meta["ticker"] = base
+        meta["yf_ticker"] = yf_ticker
+        meta["in_directory"] = True
+        return meta
+
+    return {
+        "ticker": base,
+        "yf_ticker": yf_ticker,
+        "name": "",
+        "board": "Unknown",
+        "sector": "Unknown",
+        "indexes": [],
+        "is_lq45": False,
+        "is_idx80": False,
+        "in_directory": False,
+    }
 
 
 def get_universe_tickers(
@@ -84,8 +103,11 @@ def get_universe_tickers(
         return sorted(dir_map.keys())
     if key in ("lq45", "idx80"):
         target_index = key.upper()
+        flag_key = f"is_{key}"
         return sorted(
-            code for code, info in dir_map.items() if target_index in info.get("indexes", [])
+            code
+            for code, info in dir_map.items()
+            if info.get(flag_key, False) or target_index in info.get("indexes", [])
         )
 
     # Treat as comma-separated custom tickers.
@@ -147,30 +169,45 @@ def _dataframe_to_records(df: Any) -> list[dict[str, Any]]:
     return records
 
 
+def _enrich_meta_from_yf(yf_ticker_obj: Any, meta: dict[str, Any]) -> dict[str, Any]:
+    """Best-effort enrichment of name and sector from yfinance .info for unlisted/new IPO tickers."""
+    if meta.get("in_directory"):
+        return meta
+    try:
+        info = yf_ticker_obj.info
+        if isinstance(info, dict):
+            if not meta.get("name"):
+                meta["name"] = str(info.get("shortName") or info.get("longName") or "").strip()
+            if not meta.get("sector") or meta.get("sector") == "Unknown":
+                meta["sector"] = str(info.get("sector") or "Unknown").strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return meta
+
+
 def fetch_ohlcv(
     ticker: str,
     period: str = "1mo",
     interval: str = "1d",
     strict: bool = True,
 ) -> dict[str, Any]:
-    """Fetch OHLCV data for an IDX ticker via yfinance with local validation."""
+    """Fetch OHLCV data for an IDX ticker via yfinance with dynamic fallback."""
     try:
         base, yf_ticker = normalize_ticker(ticker)
     except TickerValidationError as exc:
         return _error_response(str(ticker), "INVALID_TICKER", str(exc))
 
-    meta: dict[str, Any] = {"ticker": base, "yf_ticker": yf_ticker}
+    meta: dict[str, Any] = {"ticker": base, "yf_ticker": yf_ticker, "in_directory": False}
     if strict:
         try:
             meta = validate_ticker_local(base)
-        except TickerNotFoundError as exc:
-            return _error_response(base, "TICKER_NOT_IN_DIRECTORY", str(exc))
         except (FileNotFoundError, ValueError) as exc:
             return _error_response(base, "DIRECTORY_ERROR", str(exc))
 
     try:
         yf = _import_yfinance()
-        hist = yf.Ticker(yf_ticker).history(period=period, interval=interval, auto_adjust=False)
+        ticker_obj = yf.Ticker(yf_ticker)
+        hist = ticker_obj.history(period=period, interval=interval, auto_adjust=False)
     except ImportError as exc:
         return _error_response(base, "MISSING_DEPENDENCY", str(exc))
     except Exception as exc:  # noqa: BLE001
@@ -180,8 +217,8 @@ def fetch_ohlcv(
     if hist is None or hist.empty:
         return _error_response(
             base,
-            "EMPTY_DATA",
-            f"No market data returned for {yf_ticker} (possibly suspended, delisted, or invalid period/interval).",
+            "TICKER_NOT_FOUND",
+            f"No historical data returned for {yf_ticker} on Yahoo Finance (invalid ticker, delisted, or suspended).",
         )
 
     hist = hist.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
@@ -192,6 +229,7 @@ def fetch_ohlcv(
             f"Market data for {yf_ticker} contains only NaN values.",
         )
 
+    meta = _enrich_meta_from_yf(ticker_obj, meta)
     records = _dataframe_to_records(hist)
     latest = records[-1]
     prev_close = records[-2]["close"] if len(records) >= 2 else latest["open"]
@@ -237,18 +275,133 @@ def fetch_batch_ohlcv(
     period: str = "1mo",
     interval: str = "1d",
     strict: bool = True,
+    chunk_size: int = 100,
 ) -> dict[str, Any]:
-    """Fetch OHLCV data for multiple IDX tickers, isolating per-ticker errors."""
+    """Fetch OHLCV data for multiple IDX tickers using chunked yf.download for speed."""
     results: dict[str, Any] = {}
     errors: dict[str, Any] = {}
 
+    if not tickers:
+        return {
+            "status": "error",
+            "period": period,
+            "interval": interval,
+            "succeeded": 0,
+            "failed": 0,
+            "data": results,
+            "errors": errors,
+        }
+
+    if len(tickers) <= 3:
+        for raw in tickers:
+            payload = fetch_ohlcv(raw, period=period, interval=interval, strict=strict)
+            key = payload.get("ticker", raw)
+            if payload.get("status") == "ok":
+                results[key] = payload
+            else:
+                errors[key] = payload
+        return {
+            "status": "ok" if results else "error",
+            "period": period,
+            "interval": interval,
+            "succeeded": len(results),
+            "failed": len(errors),
+            "data": results,
+            "errors": errors,
+        }
+
+    try:
+        yf = _import_yfinance()
+    except ImportError as exc:
+        return {
+            "status": "error",
+            "period": period,
+            "interval": interval,
+            "succeeded": 0,
+            "failed": len(tickers),
+            "data": {},
+            "errors": {"_global": _error_response("", "MISSING_DEPENDENCY", str(exc))},
+        }
+
+    dir_map = load_ticker_directory() if strict else {}
+    valid_items: list[tuple[str, str, dict[str, Any]]] = []
     for raw in tickers:
-        payload = fetch_ohlcv(raw, period=period, interval=interval, strict=strict)
-        key = payload.get("ticker", raw)
-        if payload.get("status") == "ok":
-            results[key] = payload
-        else:
-            errors[key] = payload
+        try:
+            base, yf_ticker = normalize_ticker(raw)
+        except TickerValidationError as exc:
+            errors[str(raw)] = _error_response(str(raw), "INVALID_TICKER", str(exc))
+            continue
+        meta = (
+            validate_ticker_local(base, directory=dir_map)
+            if strict
+            else {"ticker": base, "yf_ticker": yf_ticker, "in_directory": False}
+        )
+        valid_items.append((base, yf_ticker, meta))
+
+    for i in range(0, len(valid_items), chunk_size):
+        chunk = valid_items[i : i + chunk_size]
+        yf_symbols = [item[1] for item in chunk]
+        try:
+            df_all = yf.download(
+                tickers=yf_symbols,
+                period=period,
+                interval=interval,
+                group_by="ticker",
+                threads=True,
+                progress=False,
+                auto_adjust=False,
+            )
+        except Exception as exc:  # noqa: BLE001
+            code, msg = _classify_yf_exception(exc)
+            for base, _, _ in chunk:
+                errors[base] = _error_response(base, code, msg)
+            continue
+
+        if df_all is None or df_all.empty:
+            for base, yf_sym, _ in chunk:
+                errors[base] = _error_response(base, "EMPTY_DATA", f"No data for {yf_sym}.")
+            continue
+
+        is_multi = hasattr(df_all.columns, "levels") and len(df_all.columns.levels) > 1
+        for base, yf_sym, meta in chunk:
+            try:
+                if is_multi:
+                    if yf_sym not in df_all.columns.get_level_values(0):
+                        errors[base] = _error_response(base, "EMPTY_DATA", f"No data for {yf_sym}.")
+                        continue
+                    sub_df = df_all[yf_sym].dropna(subset=["Open", "High", "Low", "Close", "Volume"])
+                else:
+                    sub_df = df_all.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
+
+                if sub_df.empty:
+                    errors[base] = _error_response(base, "EMPTY_DATA", f"Empty OHLCV for {yf_sym}.")
+                    continue
+
+                records = _dataframe_to_records(sub_df)
+                latest = records[-1]
+                prev_close = records[-2]["close"] if len(records) >= 2 else latest["open"]
+                change_pct = (
+                    round(((latest["close"] - prev_close) / prev_close) * 100, 2)
+                    if prev_close
+                    else 0.0
+                )
+                results[base] = {
+                    "status": "ok",
+                    "ticker": base,
+                    "yf_ticker": yf_sym,
+                    "period": period,
+                    "interval": interval,
+                    "meta": meta,
+                    "latest": {
+                        **latest,
+                        "prev_close": prev_close,
+                        "change_pct": change_pct,
+                    },
+                    "count": len(records),
+                    "records": records,
+                }
+            except Exception as exc:  # noqa: BLE001
+                errors[base] = _error_response(base, "PARSE_ERROR", str(exc))
 
     return {
         "status": "ok" if results else "error",
@@ -268,18 +421,17 @@ def fetch_ticker_info(ticker: str, strict: bool = True) -> dict[str, Any]:
     except TickerValidationError as exc:
         return _error_response(str(ticker), "INVALID_TICKER", str(exc))
 
-    meta: dict[str, Any] = {"ticker": base, "yf_ticker": yf_ticker}
+    meta: dict[str, Any] = {"ticker": base, "yf_ticker": yf_ticker, "in_directory": False}
     if strict:
         try:
             meta = validate_ticker_local(base)
-        except TickerNotFoundError as exc:
-            return _error_response(base, "TICKER_NOT_IN_DIRECTORY", str(exc))
         except (FileNotFoundError, ValueError) as exc:
             return _error_response(base, "DIRECTORY_ERROR", str(exc))
 
     try:
         yf = _import_yfinance()
-        info = yf.Ticker(yf_ticker).info
+        ticker_obj = yf.Ticker(yf_ticker)
+        info = ticker_obj.info
     except ImportError as exc:
         return _error_response(base, "MISSING_DEPENDENCY", str(exc))
     except Exception as exc:  # noqa: BLE001
@@ -289,9 +441,11 @@ def fetch_ticker_info(ticker: str, strict: bool = True) -> dict[str, Any]:
     if not isinstance(info, dict) or len(info) == 0:
         return _error_response(
             base,
-            "EMPTY_DATA",
-            f"No fundamental info returned for {yf_ticker}.",
+            "TICKER_NOT_FOUND",
+            f"No fundamental info returned for {yf_ticker} on Yahoo Finance.",
         )
+
+    meta = _enrich_meta_from_yf(ticker_obj, meta)
 
     return {
         "status": "ok",
