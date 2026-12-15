@@ -1,0 +1,361 @@
+{
+  "metadata": {
+    "exchange": "IDX",
+    "currency": "IDR",
+    "lot_size": 100,
+    "updated_at": "2026-12-15",
+    "note": "Initial IDX ticker directory featuring 45 LQ45 constituents and selected IDX80/liquid tickers."
+  },
+  "tickers": {
+    "ACES": {
+      "ticker": "ACES",
+      "name": "Aspirasi Hidup Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ADMR": {
+      "ticker": "ADMR",
+      "name": "Adaro Minerals Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ADRO": {
+      "ticker": "ADRO",
+      "name": "Alamtri Resources Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "AKRA": {
+      "ticker": "AKRA",
+      "name": "AKR Corporindo Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "AMMN": {
+      "ticker": "AMMN",
+      "name": "Amman Mineral Internasional Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "AMRT": {
+      "ticker": "AMRT",
+      "name": "Sumber Alfaria Trijaya Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ANTM": {
+      "ticker": "ANTM",
+      "name": "Aneka Tambang Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ARTO": {
+      "ticker": "ARTO",
+      "name": "Bank Jago Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ASII": {
+      "ticker": "ASII",
+      "name": "Astra International Tbk.",
+      "board": "Utama",
+      "sector": "Industrials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BBCA": {
+      "ticker": "BBCA",
+      "name": "Bank Central Asia Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BBNI": {
+      "ticker": "BBNI",
+      "name": "Bank Negara Indonesia (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BBRI": {
+      "ticker": "BBRI",
+      "name": "Bank Rakyat Indonesia (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BBTN": {
+      "ticker": "BBTN",
+      "name": "Bank Tabungan Negara (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BMRI": {
+      "ticker": "BMRI",
+      "name": "Bank Mandiri (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BRIS": {
+      "ticker": "BRIS",
+      "name": "Bank Syariah Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BRPT": {
+      "ticker": "BRPT",
+      "name": "Barito Pacific Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BUKA": {
+      "ticker": "BUKA",
+      "name": "Bukalapak.com Tbk.",
+      "board": "Ekonomi Baru",
+      "sector": "Technology",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "CPIN": {
+      "ticker": "CPIN",
+      "name": "Charoen Pokphand Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "CTRA": {
+      "ticker": "CTRA",
+      "name": "Ciputra Development Tbk.",
+      "board": "Utama",
+      "sector": "Properties & Real Estate",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ESSA": {
+      "ticker": "ESSA",
+      "name": "ESSA Industries Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "EXCL": {
+      "ticker": "EXCL",
+      "name": "XL Axiata Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "GOTO": {
+      "ticker": "GOTO",
+      "name": "GoTo Gojek Tokopedia Tbk.",
+      "board": "Ekonomi Baru",
+      "sector": "Technology",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ICBP": {
+      "ticker": "ICBP",
+      "name": "Indofood CBP Sukses Makmur Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "INCO": {
+      "ticker": "INCO",
+      "name": "Vale Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "INDF": {
+      "ticker": "INDF",
+      "name": "Indofood Sukses Makmur Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "INKP": {
+      "ticker": "INKP",
+      "name": "Indah Kiat Pulp & Paper Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ISAT": {
+      "ticker": "ISAT",
+      "name": "Indosat Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "ITMG": {
+      "ticker": "ITMG",
+      "name": "Indo Tambangraya Megah Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "JSMR": {
+      "ticker": "JSMR",
+      "name": "Jasa Marga (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "KLBF": {
+      "ticker": "KLBF",
+      "name": "Kalbe Farma Tbk.",
+      "board": "Utama",
+      "sector": "Healthcare",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "MAPI": {
+      "ticker": "MAPI",
+      "name": "Mitra Adiperkasa Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "MBMA": {
+      "ticker": "MBMA",
+      "name": "Merdeka Battery Materials Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "MDKA": {
+      "ticker": "MDKA",
+      "name": "Merdeka Copper Gold Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "MEDC": {
+      "ticker": "MEDC",
+      "name": "Medco Energi Internasional Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "MTEL": {
+      "ticker": "MTEL",
+      "name": "Dayamitra Telekomunikasi Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "PGAS": {
+      "ticker": "PGAS",
+      "name": "Perusahaan Gas Negara Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "PGEO": {
+      "ticker": "PGEO",
+      "name": "Pertamina Geothermal Energy Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "PTBA": {
+      "ticker": "PTBA",
+      "name": "Bukit Asam Tbk.",
+      "board": "Utama",
+      "sector": "Energy",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "SIDO": {
+      "ticker": "SIDO",
+      "name": "Industri Jamu dan Farmasi Sido Muncul Tbk.",
+      "board": "Utama",
+      "sector": "Healthcare",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "SMGR": {
+      "ticker": "SMGR",
+      "name": "Semen Indonesia (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Basic Materials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "SMRA": {
+      "ticker": "SMRA",
+      "name": "Summarecon Agung Tbk.",
+      "board": "Utama",
+      "sector": "Properties & Real Estate",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "TLKM": {
+      "ticker": "TLKM",
+      "name": "Telkom Indonesia (Persero) Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "TOWR": {
+      "ticker": "TOWR",
+      "name": "Sarana Menara Nusantara Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "UNTR": {
+      "ticker": "UNTR",
+      "name": "United Tractors Tbk.",
+      "board": "Utama",
+      "sector": "Industrials",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "UNVR": {
+      "ticker": "UNVR",
+      "name": "Unilever Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["LQ45", "IDX80"]
+    },
+    "BREN": {
+      "ticker": "BREN",
+      "name": "Barito Renewables Energy Tbk.",
+      "board": "Utama",
+      "sector": "Infrastructures",
+      "indexes": ["IDX80"]
+    },
+    "BUMI": {
+      "ticker": "BUMI",
+      "name": "Bumi Resources Tbk.",
+      "board": "Pengembangan",
+      "sector": "Energy",
+      "indexes": ["IDX80"]
+    },
+    "JPFA": {
+      "ticker": "JPFA",
+      "name": "Japfa Comfeed Indonesia Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Non-Cyclicals",
+      "indexes": ["IDX80"]
+    },
+    "MAPA": {
+      "ticker": "MAPA",
+      "name": "Map Aktif Adiperkasa Tbk.",
+      "board": "Utama",
+      "sector": "Consumer Cyclicals",
+      "indexes": ["IDX80"]
+    },
+    "NISP": {
+      "ticker": "NISP",
+      "name": "Bank OCBC NISP Tbk.",
+      "board": "Utama",
+      "sector": "Financials",
+      "indexes": ["IDX80"]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "alerts": [
+    {
+      "ticker": "BBCA",
+      "condition": "above",
+      "target": 10000,
+      "note": "Breakout resistance psikologis Rp10.000"
+    },
+    {
+      "ticker": "BBRI",
+      "condition": "below",
+      "target": 4200,
+      "note": "Area support akumulasi"
+    },
+    {
+      "ticker": "ADRO",
+      "condition": "pct_gain",
+      "target": 3.0,
+      "note": "Momentum kenaikan harian >= 3%"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "idx-trader-skill",
+  "version": "1.0.0",
+  "description": "Rangkaian agent skills otonom untuk riset pasar, analisis teknikal, manajemen risiko, analisis e-IPO, dan simulasi backtesting saham Bursa Efek Indonesia (BEI / IDX).",
+  "author": {
+    "name": "idx-trader-skill"
+  },
+  "license": "MIT",
+  "keywords": [
+    "idx",
+    "bei",
+    "indonesia",
+    "stock-trading",
+    "lq45",
+    "technical-analysis",
+    "risk-management",
+    "ipo"
+  ],
+  "skills": [
+    "./idx-scanner",
+    "./idx-entry-exit",
+    "./idx-budget-risk",
+    "./idx-news-catalyst",
+    "./idx-ipo-radar",
+    "./idx-alerts",
+    "./idx-timemachine"
+  ]
+}
